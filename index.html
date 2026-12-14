@@ -68,7 +68,7 @@ details.card summary{cursor:pointer;font-weight:600}details.card[open] summary{m
 <body><div id="root"></div>
 <script>
 window.OWNER_EMAIL="chiragrajbr@gmail.com";
- window.FB_CONFIG={apiKey:"AIzaSyAmekqEZtqA1FshA8GsdWVGfTNv5R80Blo",authDomain:"contacts-dashboard-61737.firebaseapp.com",projectId:"contacts-dashboard-61737",appId:"1:943477940064:web:7651e3ca18213dda608805"};
+window.FB_CONFIG={apiKey:"AIzaSyAmekqEZtqA1FshA8GsdWVGfTNv5R80Blo",authDomain:"contacts-dashboard-61737.firebaseapp.com",projectId:"contacts-dashboard-61737",appId:"1:943477940064:web:7651e3ca18213dda608805"};
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -165,7 +165,7 @@ function rebuild(){
   const x=d.data(),id=x.list||"legacy";
   const L=LIST[id]||(LIST[id]={id,name:id==="legacy"?"Earlier import":id,at:0,docs:[],n:0});
   L.docs.push(d.id);
-  for(const r of x.rows||[]){const row=r.slice(0,10);row[8]=row[8]||id+"_"+ALL.length;if(!row[9]||!CATS.includes(row[7]))row[7]=classify(row[3]);row[10]=id;const ek=(row[1]||"").toLowerCase();if(ek){if(SEEN.has(ek)){DUP++;DL.add(id);continue}SEEN.add(ek)}ALL.push(row);L.n++}}
+  for(const r of (x.json?JSON.parse(x.json):(x.rows||[]))){const row=r.slice(0,10);row[8]=row[8]||id+"_"+ALL.length;if(!row[9]||!CATS.includes(row[7]))row[7]=classify(row[3]);row[10]=id;const ek=(row[1]||"").toLowerCase();if(ek){if(SEEN.has(ek)){DUP++;DL.add(id);continue}SEEN.add(ek)}ALL.push(row);L.n++}}
  render()}
 async function refresh(){
  if(!db)return;S.busy=true;render();
@@ -174,7 +174,7 @@ async function refresh(){
  S.busy=false;rebuild()}
 async function saveList(id){
  const col=db.collection("contacts"),rows=ALL.filter(r=>r[10]===id).map(r=>r.slice(0,10)),ids=(LIST[id]?.docs||[]).slice(),n=Math.ceil(rows.length/500);
- for(let i=0;i<n;i++)await col.doc(ids[i]||`${id}_${String(i).padStart(3,"0")}`).set({list:id,rows:rows.slice(i*500,i*500+500)});
+ for(let i=0;i<n;i++)await col.doc(ids[i]||`${id}_${String(i).padStart(3,"0")}`).set({list:id,json:JSON.stringify(rows.slice(i*500,i*500+500))});
  for(let i=n;i<ids.length;i++)await col.doc(ids[i]).delete()}
 async function guard(fn){try{await fn()}catch(e){S.msg="Action failed: "+(e.message||e.code||"unknown");render()}}
 async function confirmImport(){
